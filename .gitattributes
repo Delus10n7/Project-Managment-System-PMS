@@ -1,0 +1,16 @@
+# Автоопределение текстовых файлов и нормализация окончаний строк
+* text=auto
+
+# Явно задать LF для исходников и конфигов
+*.cs      text eol=lf
+*.props   text eol=lf
+*.targets text eol=lf
+*.json    text eol=lf
+*.yml     text eol=lf
+*.md      text eol=lf
+
+# Бинарные файлы — не трогать
+*.png binary
+*.jpg binary
+*.dll binary
+*.exe binary

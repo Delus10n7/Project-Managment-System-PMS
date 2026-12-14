@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="PMS.API/PMS.API.csproj" />
+  <Project Path="PMS.ApiClient/PMS.ApiClient.csproj" />
+  <Project Path="PMS.Application/PMS.Application.csproj" />
+  <Project Path="PMS.Desktop/PMS.Desktop.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="PMS.Domain/PMS.Domain.csproj" />
+  <Project Path="PMS.Infrastructure/PMS.Infrastructure.csproj" />
+</Solution>

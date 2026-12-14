@@ -1,0 +1,79 @@
+root = true
+
+# Общие настройки файлов
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C# файлы
+[*.cs]
+
+#### Форматирование ####
+
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+#### Соглашения C# ####
+
+# Использовать глобальные using только при необходимости
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = true
+
+# Предпочитать var, когда тип очевиден
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Предпочитать выражения new() с целевым типом
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+
+# Предпочитать простые выражения и современные конструкции
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_primary_constructors = false:suggestion
+
+# Скобки и переносы
+csharp_prefer_braces = true:warning
+csharp_new_line_before_open_brace = all
+csharp_indent_block_contents = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+
+#### Стиль .NET ####
+
+# Не добавлять this. без необходимости
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# Предпочитать свойства и поля с явной инициализацией
+dotnet_style_object_initializer = true:suggestion
+dotnet_style_collection_initializer = true:suggestion
+
+# Предпочитать file-scoped namespace
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+# Не использовать лишние модификаторы доступа внутри типов,
+# если они не нужны для ясности
+dotnet_style_readonly_field = true:suggestion
+
+#### Уровни диагностики ####
+
+# Ошибки, которые лучше исправлять сразу
+dotnet_diagnostic.CA1062.severity = warning
+dotnet_diagnostic.CA2007.severity = none
+
+# Неиспользуемые using
+dotnet_diagnostic.IDE0005.severity = warning
+
+# Предпочтения форматирования
+dotnet_diagnostic.IDE0055.severity = warning
+
+# Generated-файлы NSwag
+[**/Generated/**/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
