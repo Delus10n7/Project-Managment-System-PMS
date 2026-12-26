@@ -73,7 +73,8 @@ dotnet_diagnostic.CS1573.severity = warning
 dotnet_diagnostic.IDE0005.severity = warning
 
 # Предпочтения форматирования
-dotnet_diagnostic.IDE0055.severity = warning
+dotnet_diagnostic.IDE0011.severity = none
+dotnet_diagnostic.IDE0055.severity = none
 
 # Generated-файлы NSwag
 [**/Generated/**/*.cs]
