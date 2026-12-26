@@ -61,7 +61,7 @@ internal sealed class LoginCommandHandler
         var refreshEntity = new RefreshToken(
             user.Id, refreshValue, _clock.UtcNow.AddDays(RefreshTokenLifetimeDays));
 
-        user.AddRefreshToken(refreshEntity);
+        // RefreshToken — самостоятельный агрегат; хранение через IRefreshTokenRepository.
         await _refreshTokens.AddAsync(refreshEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

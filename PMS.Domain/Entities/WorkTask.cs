@@ -115,14 +115,14 @@ public class WorkTask : AuditableEntity
         decimal? estimatedHours = null, WorkTaskPriority priority = WorkTaskPriority.Normal,
         Guid? parentWorkTaskId = null)
     {
-        if (projectId == Guid.Empty) throw new ArgumentException("Идентификатор проекта обязателен.", nameof(projectId));
+        if (projectId == Guid.Empty)
+            throw new ArgumentException("Идентификатор проекта обязателен.", nameof(projectId));
         ProjectId = projectId;
         UpdateDetails(title, description, deadline, estimatedHours, priority);
         AssigneeId = assigneeId;
         ProjectStageId = projectStageId;
         WorkTaskTypeId = workTaskTypeId;
         ParentWorkTaskId = parentWorkTaskId;
-        if (parentWorkTaskId == Id) throw new ArgumentException("Задача не может быть родителем самой себя.");
     }
 
     /// <summary>Изменяет содержание и плановые параметры задачи.</summary>
@@ -134,8 +134,11 @@ public class WorkTask : AuditableEntity
     public void UpdateDetails(string title, string? description, DateOnly? deadline,
         decimal? estimatedHours, WorkTaskPriority priority)
     {
-        if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Заголовок задачи обязателен.", nameof(title));
-        if (estimatedHours < 0) throw new ArgumentOutOfRangeException(nameof(estimatedHours));
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Заголовок задачи обязателен.", nameof(title));
+        if (estimatedHours < 0)
+            throw new ArgumentOutOfRangeException(nameof(estimatedHours));
+
         Title = title.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         Deadline = deadline;
@@ -150,7 +153,8 @@ public class WorkTask : AuditableEntity
     public void SetPlannedDates(DateOnly? plannedStartDate, DateOnly? plannedEndDate)
     {
         if (plannedStartDate.HasValue && plannedEndDate.HasValue && plannedEndDate < plannedStartDate)
-            throw new ArgumentException("Плановая дата окончания не может быть раньше плановой даты начала.");
+            throw new ArgumentException(
+                "Плановая дата окончания не может быть раньше плановой даты начала.");
         PlannedStartDate = plannedStartDate;
         PlannedEndDate = plannedEndDate;
         MarkAsUpdated();
@@ -158,19 +162,35 @@ public class WorkTask : AuditableEntity
 
     /// <summary>Назначает исполнителя или снимает назначение.</summary>
     /// <param name="assigneeId">Идентификатор исполнителя.</param>
-    public void AssignTo(Guid? assigneeId) { AssigneeId = assigneeId; MarkAsUpdated(); }
+    public void AssignTo(Guid? assigneeId)
+    {
+        AssigneeId = assigneeId;
+        MarkAsUpdated();
+    }
 
     /// <summary>Переносит задачу на другой этап.</summary>
     /// <param name="projectStageId">Идентификатор этапа или null.</param>
-    public void MoveToStage(Guid? projectStageId) { ProjectStageId = projectStageId; MarkAsUpdated(); }
+    public void MoveToStage(Guid? projectStageId)
+    {
+        ProjectStageId = projectStageId;
+        MarkAsUpdated();
+    }
 
     /// <summary>Перемещает задачу в спринт или возвращает в бэклог.</summary>
     /// <param name="sprintId">Идентификатор спринта или null для бэклога.</param>
-    public void MoveToSprint(Guid? sprintId) { SprintId = sprintId; MarkAsUpdated(); }
+    public void MoveToSprint(Guid? sprintId)
+    {
+        SprintId = sprintId;
+        MarkAsUpdated();
+    }
 
     /// <summary>Изменяет тип задачи.</summary>
     /// <param name="workTaskTypeId">Идентификатор типа или null.</param>
-    public void ChangeWorkTaskType(Guid? workTaskTypeId) { WorkTaskTypeId = workTaskTypeId; MarkAsUpdated(); }
+    public void ChangeWorkTaskType(Guid? workTaskTypeId)
+    {
+        WorkTaskTypeId = workTaskTypeId;
+        MarkAsUpdated();
+    }
 
     /// <summary>
     /// Изменяет состояние выполнения.
@@ -178,15 +198,22 @@ public class WorkTask : AuditableEntity
     /// <see cref="CompletedAtUtc"/>; при возврате в любой другой статус — очищает его.
     /// </summary>
     /// <param name="status">Новое состояние.</param>
-    public void ChangeStatus(WorkTaskStatus status)
+    /// <param name="completedAtUtc">
+    /// Момент завершения в UTC. Если не задан — используется <see cref="DateTime.UtcNow"/>.
+    /// Передавайте значение из <c>IDateTimeProvider</c> для тестируемости сценариев.
+    /// </param>
+    public void ChangeStatus(WorkTaskStatus status, DateTime? completedAtUtc = null)
     {
         if (Status == status)
             return;
 
+        if (completedAtUtc.HasValue && completedAtUtc.Value.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Время должно быть в UTC.", nameof(completedAtUtc));
+
         Status = status;
 
         if (status == WorkTaskStatus.Completed)
-            CompletedAtUtc = DateTime.UtcNow;
+            CompletedAtUtc = completedAtUtc ?? DateTime.UtcNow;
         else
             CompletedAtUtc = null;
 
@@ -197,7 +224,8 @@ public class WorkTask : AuditableEntity
     /// <param name="parentWorkTaskId">Идентификатор родительской задачи или null.</param>
     public void SetParent(Guid? parentWorkTaskId)
     {
-        if (parentWorkTaskId == Id) throw new InvalidOperationException("Задача не может быть родителем самой себя.");
+        if (parentWorkTaskId == Id)
+            throw new InvalidOperationException("Задача не может быть родителем самой себя.");
         ParentWorkTaskId = parentWorkTaskId;
         MarkAsUpdated();
     }
@@ -207,7 +235,8 @@ public class WorkTask : AuditableEntity
     public void AddComment(WorkTaskComment comment)
     {
         ArgumentNullException.ThrowIfNull(comment);
-        if (comment.WorkTaskId != Id) throw new InvalidOperationException("Комментарий относится к другой задаче.");
+        if (comment.WorkTaskId != Id)
+            throw new InvalidOperationException("Комментарий относится к другой задаче.");
         _comments.Add(comment);
         MarkAsUpdated();
     }
@@ -220,8 +249,10 @@ public class WorkTask : AuditableEntity
     public void AddDependency(WorkTaskDependency dependency)
     {
         ArgumentNullException.ThrowIfNull(dependency);
-        if (dependency.WorkTaskId != Id) throw new InvalidOperationException("Зависимость относится к другой задаче.");
-        if (dependency.DependsOnWorkTaskId == Id) throw new InvalidOperationException("Задача не может зависеть от самой себя.");
+        if (dependency.WorkTaskId != Id)
+            throw new InvalidOperationException("Зависимость относится к другой задаче.");
+        if (dependency.DependsOnWorkTaskId == Id)
+            throw new InvalidOperationException("Задача не может зависеть от самой себя.");
         if (_dependencies.Any(x => x.DependsOnWorkTaskId == dependency.DependsOnWorkTaskId))
             throw new InvalidOperationException("Зависимость от этой задачи уже существует.");
         _dependencies.Add(dependency);

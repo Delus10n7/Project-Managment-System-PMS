@@ -2,7 +2,7 @@ using MediatR;
 
 using PMS.Application.Common;
 
-namespace PMS.Application.Features.Auth.RefreshToken;
+namespace PMS.Application.Features.Auth.TokenRefresh;
 
 /// <summary>
 /// Команда обновления access-токена по refresh-токену.

@@ -29,6 +29,12 @@ internal sealed class GetActiveTimerQueryHandler
     public async Task<Result<TimeEntryResult?>> Handle(
         GetActiveTimerQuery request, CancellationToken cancellationToken)
     {
+        // Единая проверка аутентификации — как в StartTimerCommandHandler.
+        // Без токена UserId = Guid.Empty, иначе получили бы Success(null) вместо Unauthorized.
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId == Guid.Empty)
+            return Result<TimeEntryResult?>.Fail(
+                Errors.Unauthorized("Пользователь не аутентифицирован."));
+
         var entry = await _timeEntries.GetActiveTimerAsync(_currentUser.UserId, cancellationToken);
         if (entry is null)
             return Result<TimeEntryResult?>.Success(null);

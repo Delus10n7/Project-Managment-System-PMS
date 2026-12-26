@@ -36,6 +36,10 @@ internal sealed class StopTimerCommandHandler
     public async Task<Result<TimeEntryResult>> Handle(
         StopTimerCommand request, CancellationToken cancellationToken)
     {
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId == Guid.Empty)
+            return Result<TimeEntryResult>.Fail(
+                Errors.Unauthorized("Пользователь не аутентифицирован."));
+
         var userId = _currentUser.UserId;
 
         var entry = await _timeEntries.GetByIdAsync(request.TimeEntryId, cancellationToken);

@@ -53,13 +53,21 @@ public class TimesheetEntry : BaseEntity
         DateOnly workDate, Guid workTaskId, Guid projectId, Guid userId,
         decimal? hourlyRateSnapshot = null)
     {
-        if (timesheetId == Guid.Empty) throw new ArgumentException("Табель обязателен.", nameof(timesheetId));
-        if (timeEntryId == Guid.Empty) throw new ArgumentException("Запись времени обязательна.", nameof(timeEntryId));
-        if (durationMinutes <= 0) throw new ArgumentOutOfRangeException(nameof(durationMinutes));
-        if (workTaskId == Guid.Empty) throw new ArgumentException("Задача обязательна.", nameof(workTaskId));
-        if (projectId == Guid.Empty) throw new ArgumentException("Проект обязателен.", nameof(projectId));
-        if (userId == Guid.Empty) throw new ArgumentException("Пользователь обязателен.", nameof(userId));
-        if (hourlyRateSnapshot < 0) throw new ArgumentOutOfRangeException(nameof(hourlyRateSnapshot), "Ставка не может быть отрицательной.");
+        if (timesheetId == Guid.Empty)
+            throw new ArgumentException("Табель обязателен.", nameof(timesheetId));
+        if (timeEntryId == Guid.Empty)
+            throw new ArgumentException("Запись времени обязательна.", nameof(timeEntryId));
+        if (durationMinutes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+        if (workTaskId == Guid.Empty)
+            throw new ArgumentException("Задача обязательна.", nameof(workTaskId));
+        if (projectId == Guid.Empty)
+            throw new ArgumentException("Проект обязателен.", nameof(projectId));
+        if (userId == Guid.Empty)
+            throw new ArgumentException("Пользователь обязателен.", nameof(userId));
+        if (hourlyRateSnapshot < 0)
+            throw new ArgumentOutOfRangeException(nameof(hourlyRateSnapshot),
+                "Ставка не может быть отрицательной.");
 
         TimesheetId = timesheetId;
         TimeEntryId = timeEntryId;
@@ -69,5 +77,22 @@ public class TimesheetEntry : BaseEntity
         ProjectId = projectId;
         UserId = userId;
         HourlyRateSnapshot = hourlyRateSnapshot;
+    }
+
+    /// <summary>
+    /// Изменяет продолжительность записи.
+    /// Используется при корректировке табеля руководителем
+    /// (требование ТЗ «Возможность корректировки записей с фиксацией в аудите»).
+    /// </summary>
+    /// <param name="durationMinutes">Новая продолжительность в минутах (строго больше нуля).</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Выбрасывается, если продолжительность не положительна.
+    /// </exception>
+    public void SetDuration(int durationMinutes)
+    {
+        if (durationMinutes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(durationMinutes),
+                "Продолжительность должна быть больше нуля.");
+        DurationMinutes = durationMinutes;
     }
 }

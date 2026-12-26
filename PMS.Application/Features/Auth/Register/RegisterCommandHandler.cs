@@ -6,11 +6,14 @@ using PMS.Application.Abstractions.Persistence;
 using PMS.Application.Abstractions.Services;
 using PMS.Application.Common;
 using PMS.Domain.Entities;
+using PMS.Domain.Enums;
 
 namespace PMS.Application.Features.Auth.Register;
 
 /// <summary>
 /// Обработчик команды регистрации пользователя.
+/// Создаёт нового пользователя с ролью <see cref="UserRole.Employee"/>
+/// и выдаёт ему пару access/refresh токенов.
 /// </summary>
 internal sealed class RegisterCommandHandler
     : IRequestHandler<RegisterCommand, Result<RegisterResult>>
@@ -48,17 +51,21 @@ internal sealed class RegisterCommandHandler
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
         if (await _users.EmailExistsAsync(normalizedEmail, cancellationToken))
-            return Result<RegisterResult>.Fail(Errors.Conflict("Пользователь с таким email уже существует."));
+            return Result<RegisterResult>.Fail(
+                Errors.Conflict("Пользователь с таким email уже существует."));
 
-        var user = new User(request.FirstName, request.LastName, normalizedEmail, request.Role);
+        // Роль от клиента не принимается: публичная регистрация всегда создаёт Employee.
+        // Назначение глобальных ролей — отдельный сценарий администратора.
+        var user = new User(request.FirstName, request.LastName, normalizedEmail, UserRole.Employee);
         user.SetPasswordHash(_passwordHasher.Hash(request.Password));
 
         var refreshValue = GenerateRefreshTokenValue();
         var refreshExpiresAt = _clock.UtcNow.AddDays(RefreshTokenLifetimeDays);
         var refreshEntity = new RefreshToken(user.Id, refreshValue, refreshExpiresAt);
 
-        user.AddRefreshToken(refreshEntity);
-
+        // RefreshToken — самостоятельный агрегат. Его хранение — ответственность
+        // IRefreshTokenRepository; в навигацию User не добавляем, чтобы не было
+        // двойного пути добавления в EF-трекинг.
         await _users.AddAsync(user, cancellationToken);
         await _refreshTokens.AddAsync(refreshEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

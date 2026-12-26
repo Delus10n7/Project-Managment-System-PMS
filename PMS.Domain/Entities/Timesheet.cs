@@ -67,8 +67,10 @@ public class Timesheet : AuditableEntity
     /// <param name="weekEnd">Окончание периода.</param>
     public Timesheet(Guid userId, DateOnly weekStart, DateOnly weekEnd)
     {
-        if (userId == Guid.Empty) throw new ArgumentException("Пользователь обязателен.", nameof(userId));
-        if (weekEnd < weekStart) throw new ArgumentException("Окончание периода не может быть раньше начала.");
+        if (userId == Guid.Empty)
+            throw new ArgumentException("Пользователь обязателен.", nameof(userId));
+        if (weekEnd < weekStart)
+            throw new ArgumentException("Окончание периода не может быть раньше начала.");
         UserId = userId;
         WeekStart = weekStart;
         WeekEnd = weekEnd;
@@ -80,21 +82,26 @@ public class Timesheet : AuditableEntity
     /// <param name="timeEntry">Исходная запись времени.</param>
     /// <param name="hourlyRateSnapshot">
     /// Снимок стоимости часа на момент включения в табель.
-    /// Если не передан — берётся <see cref="User.HourlyRate"/> владельца табеля.
+    /// Параметр обязателен: он может быть <c>null</c> (если ставка у сотрудника не задана),
+    /// но должен передаваться явно — чтобы исключить молчаливую потерю стоимости
+    /// из-за незагруженной навигации <see cref="User"/>.
+    /// Ответственность за получение ставки (из <see cref="User.HourlyRate"/>)
+    /// лежит на слое Application.
     /// </param>
-    public void AddEntry(TimeEntry timeEntry, decimal? hourlyRateSnapshot = null)
+    public void AddEntry(TimeEntry timeEntry, decimal? hourlyRateSnapshot)
     {
         ArgumentNullException.ThrowIfNull(timeEntry);
         EnsureEditable();
+
         if (timeEntry.UserId != UserId)
             throw new InvalidOperationException("Запись времени принадлежит другому пользователю.");
         if (timeEntry.WorkDate < WeekStart || timeEntry.WorkDate > WeekEnd)
             throw new InvalidOperationException("Запись времени вне периода табеля.");
         if (_entries.Any(x => x.TimeEntryId == timeEntry.Id))
             throw new InvalidOperationException("Запись времени уже включена в табель.");
-
-        // Если ставка не передана явно — фиксируем текущую ставку владельца табеля.
-        var rate = hourlyRateSnapshot ?? User?.HourlyRate;
+        if (hourlyRateSnapshot < 0)
+            throw new ArgumentOutOfRangeException(nameof(hourlyRateSnapshot),
+                "Ставка не может быть отрицательной.");
 
         var entry = new TimesheetEntry(
             Id,
@@ -104,7 +111,7 @@ public class Timesheet : AuditableEntity
             timeEntry.WorkTaskId,
             timeEntry.WorkTask.ProjectId,
             timeEntry.UserId,
-            rate);
+            hourlyRateSnapshot);
 
         _entries.Add(entry);
         MarkAsUpdated();
@@ -120,15 +127,49 @@ public class Timesheet : AuditableEntity
         MarkAsUpdated();
     }
 
+    /// <summary>
+    /// Корректирует продолжительность записи табеля.
+    /// Доступна только в состоянии <see cref="TimesheetStatus.Submitted"/> —
+    /// используется руководителем при утверждении табеля
+    /// (требование ТЗ «Возможность корректировки записей с фиксацией в аудите»).
+    /// Запись факта корректировки в <c>AuditLog</c> выполняет сценарий Application.
+    /// </summary>
+    /// <param name="entry">Запись табеля, принадлежащая этому табелю.</param>
+    /// <param name="newDurationMinutes">Новая продолжительность в минутах.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Выбрасывается, если табель не в состоянии <see cref="TimesheetStatus.Submitted"/>
+    /// или запись не принадлежит табелю.
+    /// </exception>
+    public void CorrectEntry(TimesheetEntry entry, int newDurationMinutes)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (Status != TimesheetStatus.Submitted)
+            throw new InvalidOperationException(
+                "Корректировать записи можно только в отправленном табеле.");
+        if (!_entries.Contains(entry))
+            throw new InvalidOperationException("Запись не принадлежит табелю.");
+
+        entry.SetDuration(newDurationMinutes);
+        MarkAsUpdated();
+    }
+
     /// <summary>Отправляет табель на утверждение.</summary>
-    public void Submit()
+    /// <param name="submittedAtUtc">
+    /// Момент отправки в UTC. Если не задан — используется <see cref="DateTime.UtcNow"/>.
+    /// </param>
+    public void Submit(DateTime? submittedAtUtc = null)
     {
         if (Status is not (TimesheetStatus.Draft or TimesheetStatus.Rejected))
             throw new InvalidOperationException("Табель нельзя отправить в текущем состоянии.");
-        if (_entries.Count == 0) throw new InvalidOperationException("Нельзя отправить пустой табель.");
-        if (_entries.Any(x => x.DurationMinutes <= 0)) throw new InvalidOperationException("Табель содержит некорректную продолжительность.");
+        if (_entries.Count == 0)
+            throw new InvalidOperationException("Нельзя отправить пустой табель.");
+        if (_entries.Any(x => x.DurationMinutes <= 0))
+            throw new InvalidOperationException("Табель содержит некорректную продолжительность.");
+        if (submittedAtUtc.HasValue && submittedAtUtc.Value.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Время должно быть в UTC.", nameof(submittedAtUtc));
+
         Status = TimesheetStatus.Submitted;
-        SubmittedAtUtc = DateTime.UtcNow;
+        SubmittedAtUtc = submittedAtUtc ?? DateTime.UtcNow;
         ApprovedAtUtc = null;
         ApprovedById = null;
         RejectionReason = null;
@@ -137,13 +178,21 @@ public class Timesheet : AuditableEntity
 
     /// <summary>Утверждает отправленный табель.</summary>
     /// <param name="approvedById">Идентификатор утверждающего пользователя.</param>
-    public void Approve(Guid approvedById)
+    /// <param name="approvedAtUtc">
+    /// Момент утверждения в UTC. Если не задан — используется <see cref="DateTime.UtcNow"/>.
+    /// </param>
+    public void Approve(Guid approvedById, DateTime? approvedAtUtc = null)
     {
-        if (Status != TimesheetStatus.Submitted) throw new InvalidOperationException("Утвердить можно только отправленный табель.");
-        if (approvedById == Guid.Empty) throw new ArgumentException("Утверждающий пользователь обязателен.", nameof(approvedById));
+        if (Status != TimesheetStatus.Submitted)
+            throw new InvalidOperationException("Утвердить можно только отправленный табель.");
+        if (approvedById == Guid.Empty)
+            throw new ArgumentException("Утверждающий пользователь обязателен.", nameof(approvedById));
+        if (approvedAtUtc.HasValue && approvedAtUtc.Value.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Время должно быть в UTC.", nameof(approvedAtUtc));
+
         Status = TimesheetStatus.Approved;
         ApprovedById = approvedById;
-        ApprovedAtUtc = DateTime.UtcNow;
+        ApprovedAtUtc = approvedAtUtc ?? DateTime.UtcNow;
         RejectionReason = null;
         MarkAsUpdated();
     }
@@ -152,8 +201,11 @@ public class Timesheet : AuditableEntity
     /// <param name="reason">Причина отклонения.</param>
     public void Reject(string reason)
     {
-        if (Status != TimesheetStatus.Submitted) throw new InvalidOperationException("Отклонить можно только отправленный табель.");
-        if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("Укажите причину отклонения.", nameof(reason));
+        if (Status != TimesheetStatus.Submitted)
+            throw new InvalidOperationException("Отклонить можно только отправленный табель.");
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new ArgumentException("Укажите причину отклонения.", nameof(reason));
+
         Status = TimesheetStatus.Rejected;
         RejectionReason = reason.Trim();
         ApprovedById = null;
@@ -165,7 +217,9 @@ public class Timesheet : AuditableEntity
     public void Reopen()
     {
         if (Status is not (TimesheetStatus.Approved or TimesheetStatus.Rejected))
-            throw new InvalidOperationException("Повторно открыть можно только утверждённый или отклонённый табель.");
+            throw new InvalidOperationException(
+                "Повторно открыть можно только утверждённый или отклонённый табель.");
+
         Status = TimesheetStatus.Draft;
         SubmittedAtUtc = null;
         ApprovedAtUtc = null;

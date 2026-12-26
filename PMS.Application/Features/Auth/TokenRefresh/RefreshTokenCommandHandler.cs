@@ -7,7 +7,7 @@ using PMS.Application.Abstractions.Services;
 using PMS.Application.Common;
 using PMS.Domain.Entities;
 
-namespace PMS.Application.Features.Auth.RefreshToken;
+namespace PMS.Application.Features.Auth.TokenRefresh;
 
 /// <summary>
 /// Обработчик команды обновления токена.
@@ -45,20 +45,23 @@ internal sealed class RefreshTokenCommandHandler
     {
         var token = await _refreshTokens.GetByTokenAsync(request.RefreshToken, cancellationToken);
         if (token is null || !token.IsActive)
-            return Result<RefreshTokenResult>.Fail(Errors.Unauthorized("Refresh-токен недействителен."));
+            return Result<RefreshTokenResult>.Fail(
+                Errors.Unauthorized("Refresh-токен недействителен."));
 
         var user = await _users.GetByIdAsync(token.UserId, cancellationToken);
         if (user is null || !user.IsActive)
-            return Result<RefreshTokenResult>.Fail(Errors.Unauthorized("Пользователь недоступен."));
+            return Result<RefreshTokenResult>.Fail(
+                Errors.Unauthorized("Пользователь недоступен."));
 
         // Ротация: отзываем старый токен с указанием замены.
         var newRefreshValue = GenerateRefreshTokenValue();
         token.Revoke(newRefreshValue);
 
-        var newRefresh = new Domain.Entities.RefreshToken(
+        var newRefresh = new RefreshToken(
             user.Id, newRefreshValue, _clock.UtcNow.AddDays(RefreshTokenLifetimeDays));
 
-        user.AddRefreshToken(newRefresh);
+        // RefreshToken — самостоятельный агрегат: сохраняем через IRefreshTokenRepository,
+        // в навигацию User не добавляем.
         await _refreshTokens.AddAsync(newRefresh, cancellationToken);
         _refreshTokens.Update(token);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
