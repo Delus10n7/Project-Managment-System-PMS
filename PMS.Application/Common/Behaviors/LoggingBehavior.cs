@@ -18,11 +18,33 @@ public sealed class LoggingBehavior<TRequest, TValue>
     : IPipelineBehavior<TRequest, Result<TValue>>
     where TRequest : IRequest<Result<TValue>>
 {
+    private static readonly Action<ILogger, string, Exception?> LogProcessing =
+        LoggerMessage.Define<string>(
+            LogLevel.Information,
+            new EventId(1, nameof(LogProcessing)),
+            "Обработка запроса {RequestName}");
+
+    private static readonly Action<ILogger, string, long, bool, Exception?> LogCompleted =
+        LoggerMessage.Define<string, long, bool>(
+            LogLevel.Information,
+            new EventId(2, nameof(LogCompleted)),
+            "Запрос {RequestName} выполнен за {ElapsedMs} мс. Успех: {IsSuccess}");
+
+    private static readonly Action<ILogger, string, long, Exception?> LogFailed =
+        LoggerMessage.Define<string, long>(
+            LogLevel.Error,
+            new EventId(3, nameof(LogFailed)),
+            "Ошибка при обработке {RequestName} за {ElapsedMs} мс");
+
     private readonly ILogger<LoggingBehavior<TRequest, TValue>> _logger;
 
     /// <summary>Создаёт поведение с логгером.</summary>
+    /// <param name="logger">Логгер.</param>
     public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TValue>> logger)
-        => _logger = logger;
+    {
+        ArgumentNullException.ThrowIfNull(logger);
+        _logger = logger;
+    }
 
     /// <inheritdoc />
     public async Task<Result<TValue>> Handle(
@@ -30,27 +52,26 @@ public sealed class LoggingBehavior<TRequest, TValue>
         RequestHandlerDelegate<Result<TValue>> next,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(next);
+
         var requestName = typeof(TRequest).Name;
-        _logger.LogInformation("Обработка запроса {RequestName}", requestName);
+        LogProcessing(_logger, requestName, null);
 
         var stopwatch = Stopwatch.StartNew();
         try
         {
-            var result = await next();
+            var result = await next(cancellationToken);
             stopwatch.Stop();
 
-            _logger.LogInformation(
-                "Запрос {RequestName} выполнен за {ElapsedMs} мс. Успех: {IsSuccess}",
-                requestName, stopwatch.ElapsedMilliseconds, result.IsSuccess);
+            LogCompleted(_logger, requestName, stopwatch.ElapsedMilliseconds, result.IsSuccess, null);
 
             return result;
         }
         catch (Exception ex)
         {
             stopwatch.Stop();
-            _logger.LogError(ex,
-                "Ошибка при обработке {RequestName} за {ElapsedMs} мс",
-                requestName, stopwatch.ElapsedMilliseconds);
+            LogFailed(_logger, requestName, stopwatch.ElapsedMilliseconds, ex);
             throw;
         }
     }

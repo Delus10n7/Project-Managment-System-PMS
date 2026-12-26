@@ -2,8 +2,6 @@ using FluentValidation;
 
 using MediatR;
 
-using PMS.Application.Common;
-
 namespace PMS.Application.Common.Behaviors;
 
 /// <summary>
@@ -20,8 +18,12 @@ public sealed class ValidationBehavior<TRequest, TValue>
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
     /// <summary>Создаёт поведение с коллекцией валидаторов.</summary>
+    /// <param name="validators">Коллекция валидаторов запроса.</param>
     public ValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
-        => _validators = validators;
+    {
+        ArgumentNullException.ThrowIfNull(validators);
+        _validators = validators;
+    }
 
     /// <inheritdoc />
     public async Task<Result<TValue>> Handle(
@@ -29,8 +31,11 @@ public sealed class ValidationBehavior<TRequest, TValue>
         RequestHandlerDelegate<Result<TValue>> next,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(next);
+
         if (!_validators.Any())
-            return await next();
+            return await next(cancellationToken);
 
         var context = new ValidationContext<TRequest>(request);
         var results = await Task.WhenAll(
@@ -47,6 +52,6 @@ public sealed class ValidationBehavior<TRequest, TValue>
         if (errors.Length > 0)
             return Result<TValue>.Fail(errors);
 
-        return await next();
+        return await next(cancellationToken);
     }
 }

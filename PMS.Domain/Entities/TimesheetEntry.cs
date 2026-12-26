@@ -58,7 +58,7 @@ public class TimesheetEntry : BaseEntity
         if (timeEntryId == Guid.Empty)
             throw new ArgumentException("Запись времени обязательна.", nameof(timeEntryId));
         if (durationMinutes <= 0)
-            throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+            throw new ArgumentOutOfRangeException(nameof(durationMinutes), "Продолжительность должна быть больше нуля.");
         if (workTaskId == Guid.Empty)
             throw new ArgumentException("Задача обязательна.", nameof(workTaskId));
         if (projectId == Guid.Empty)

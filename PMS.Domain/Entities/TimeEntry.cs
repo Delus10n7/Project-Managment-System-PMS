@@ -127,7 +127,7 @@ public class TimeEntry : AuditableEntity
         if (Source != TimeEntrySource.Manual)
             throw new InvalidOperationException("Можно изменять только ручные записи.");
         if (durationMinutes <= 0)
-            throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+            throw new ArgumentOutOfRangeException(nameof(durationMinutes), "Продолжительность должна быть больше нуля.");
 
         WorkDate = workDate;
         DurationMinutes = durationMinutes;

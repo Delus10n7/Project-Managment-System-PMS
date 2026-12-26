@@ -52,7 +52,7 @@ public class ProjectStage : AuditableEntity
     public void UpdateDetails(string name, int order, string? description, DateOnly? startDate, DateOnly? endDate)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Название этапа обязательно.", nameof(name));
-        if (order < 0) throw new ArgumentOutOfRangeException(nameof(order));
+        ArgumentOutOfRangeException.ThrowIfNegative(order);
         if (startDate.HasValue && endDate.HasValue && endDate < startDate)
             throw new ArgumentException("Дата окончания не может быть раньше даты начала.");
         Name = name.Trim();

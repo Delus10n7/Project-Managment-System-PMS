@@ -22,8 +22,8 @@ public interface ITimeEntryRepository
 
     /// <summary>Возвращает записи времени пользователя за период.</summary>
     /// <param name="userId">Идентификатор пользователя.</param>
-    /// <param name="from">Начало периода.</param>
-    /// <param name="to">Окончание периода.</param>
+    /// <param name="dateFrom">Начало периода.</param>
+    /// <param name="dateTo">Окончание периода.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     Task<IReadOnlyList<TimeEntry>> GetByUserAndPeriodAsync(
         Guid userId, DateOnly dateFrom, DateOnly dateTo, CancellationToken cancellationToken);

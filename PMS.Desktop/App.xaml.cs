@@ -1,5 +1,3 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
 namespace PMS.Desktop
 {
     public partial class App : Application

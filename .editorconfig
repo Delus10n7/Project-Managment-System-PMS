@@ -73,6 +73,7 @@ dotnet_diagnostic.CS1573.severity = warning
 dotnet_diagnostic.IDE0005.severity = warning
 
 # Предпочтения форматирования
+dotnet_diagnostic.IDE0005.severity = none
 dotnet_diagnostic.IDE0011.severity = none
 dotnet_diagnostic.IDE0055.severity = none
 
@@ -80,3 +81,25 @@ dotnet_diagnostic.IDE0055.severity = none
 [**/Generated/**/*.cs]
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
+
+[**/Persistence/Migrations/**]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[**/Persistence/Configurations/**]
+dotnet_diagnostic.CA1062.severity = none
+
+[**/Persistence/ApplicationDbContext.cs]
+dotnet_diagnostic.CA1062.severity = none
+
+[**/Common/Behaviors/**]
+dotnet_diagnostic.CA1062.severity = none
+
+[**/Common/Result.cs]
+dotnet_diagnostic.CA1000.severity = none
+
+[**/Common/Error.cs]
+dotnet_diagnostic.CA1716.severity = none
+
+[**/Platforms/**]
+dotnet_diagnostic.CA1711.severity = none

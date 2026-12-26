@@ -1,12 +1,13 @@
-﻿namespace PMS.Desktop
+namespace PMS.Desktop
 {
     public partial class MainPage : ContentPage
     {
-        int count = 0;
+        int count;
 
         public MainPage()
         {
             InitializeComponent();
+            count = 0;
         }
 
         private void OnCounterClicked(object? sender, EventArgs e)
