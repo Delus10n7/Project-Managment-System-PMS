@@ -2,6 +2,8 @@ using FluentValidation;
 
 using MediatR;
 
+using PMS.Application.Common;
+
 namespace PMS.Application.Common.Behaviors;
 
 /// <summary>
@@ -44,9 +46,7 @@ public sealed class ValidationBehavior<TRequest, TValue>
         var errors = results
             .SelectMany(r => r.Errors)
             .Where(f => f is not null)
-            .Select(f => new Error(
-                string.IsNullOrWhiteSpace(f.ErrorCode) ? "Validation" : f.ErrorCode,
-                f.ErrorMessage))
+            .Select(f => new Error("Validation", f.ErrorMessage))
             .ToArray();
 
         if (errors.Length > 0)
