@@ -33,6 +33,8 @@ public sealed class WorkTaskRepository : IWorkTaskRepository
     public async Task<IReadOnlyList<WorkTask>> GetByAssigneeAsync(
         Guid assigneeId, CancellationToken cancellationToken)
     {
+        // Отменённые (Cancelled) задачи не включаются в «мои задачи»:
+        // они не подлежат дальнейшей работе.
         var tasks = await _context.WorkTasks
             .Where(t => t.AssigneeId == assigneeId
                         && t.Status != WorkTaskStatus.Cancelled)
@@ -43,4 +45,11 @@ public sealed class WorkTaskRepository : IWorkTaskRepository
 
         return tasks;
     }
+
+    /// <inheritdoc />
+    public async Task AddAsync(WorkTask workTask, CancellationToken cancellationToken)
+        => await _context.WorkTasks.AddAsync(workTask, cancellationToken);
+
+    /// <inheritdoc />
+    public void Update(WorkTask workTask) => _context.WorkTasks.Update(workTask);
 }

@@ -19,12 +19,19 @@ public interface IWorkTaskRepository
 
     /// <summary>
     /// Возвращает задачи, назначенные пользователю (use case «Просмотр своих задач»).
-    /// Реализация должна возвращать задачи со статусами, отличными от
-    /// <see cref="PMS.Domain.Enums.WorkTaskStatus.Cancelled"/>, либо все — на усмотрение
-    /// сценария-потребителя.
+    /// Отменённые (<c>Cancelled</c>) задачи не включаются.
     /// </summary>
     /// <param name="assigneeId">Идентификатор исполнителя.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     Task<IReadOnlyList<WorkTask>> GetByAssigneeAsync(
         Guid assigneeId, CancellationToken cancellationToken);
+
+    /// <summary>Добавляет задачу.</summary>
+    /// <param name="workTask">Задача.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    Task AddAsync(WorkTask workTask, CancellationToken cancellationToken);
+
+    /// <summary>Обновляет задачу.</summary>
+    /// <param name="workTask">Задача.</param>
+    void Update(WorkTask workTask);
 }

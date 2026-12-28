@@ -48,13 +48,13 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
         services.AddScoped<IWorkTaskRepository, WorkTaskRepository>();
+        services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // --- Сервисы ---
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
 
-        // PasswordHasher<User> из ASP.NET Core Identity — без состояния.
         services.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<User>,
             Microsoft.AspNetCore.Identity.PasswordHasher<User>>();
         services.AddScoped<IPasswordHasher, AspNetCorePasswordHasher>();

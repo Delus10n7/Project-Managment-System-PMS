@@ -28,7 +28,7 @@ public sealed class UserRepository : IUserRepository
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken)
     {
         var normalized = NormalizeEmail(email);
-        return _context.Users.SingleOrDefaultAsync(u => u.Email == normalized, cancellationToken);
+        return _context.Users.FirstOrDefaultAsync(u => u.Email == normalized, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -53,8 +53,9 @@ public sealed class UserRepository : IUserRepository
 
     /// <summary>
     /// Приводит email к каноническому виду так же, как <see cref="User.UpdateProfile"/>.
-    /// Согласованность нужна, чтобы индексы/выборки попадали в сохранённое значение.
     /// </summary>
+    /// <param name="email">Email в произвольном регистре/с пробелами.</param>
+    /// <returns>Email в нижнем регистре без пробелов по краям.</returns>
     private static string NormalizeEmail(string email)
         => email.Trim().ToLowerInvariant();
 }
