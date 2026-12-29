@@ -19,8 +19,6 @@ public static class DependencyInjection
 {
     /// <summary>
     /// Регистрирует контекст EF Core, репозитории и сервисы инфраструктуры.
-    /// JWT-аутентификация (AddAuthentication/AddJwtBearer) регистрируется
-    /// отдельно в слое API — это HTTP-специфика.
     /// </summary>
     /// <param name="services">Коллекция сервисов приложения.</param>
     /// <param name="configuration">Конфигурация приложения.</param>
@@ -40,7 +38,6 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString));
 
-        // --- Настройки JWT (читаются JwtTokenService) ---
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
         // --- Репозитории ---
@@ -49,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
         services.AddScoped<IWorkTaskRepository, WorkTaskRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<ITimesheetRepository, TimesheetRepository>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // --- Сервисы ---
@@ -60,7 +59,9 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasher, AspNetCorePasswordHasher>();
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<IAuditService, NullAuditService>();
+
+        // Реальная реализация аудита (заменяет прежний NullAuditService).
+        services.AddScoped<IAuditService, AuditService>();
 
         return services;
     }

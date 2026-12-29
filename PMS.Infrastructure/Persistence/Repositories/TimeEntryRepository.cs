@@ -25,6 +25,12 @@ public sealed class TimeEntryRepository : ITimeEntryRepository
         => _context.TimeEntries.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
     /// <inheritdoc />
+    public Task<TimeEntry?> GetByIdWithWorkTaskAsync(Guid id, CancellationToken cancellationToken)
+        => _context.TimeEntries
+            .Include(t => t.WorkTask)
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+
+    /// <inheritdoc />
     public Task<TimeEntry?> GetActiveTimerAsync(Guid userId, CancellationToken cancellationToken)
         => _context.TimeEntries
             .FirstOrDefaultAsync(t => t.UserId == userId && t.IsRunning, cancellationToken);

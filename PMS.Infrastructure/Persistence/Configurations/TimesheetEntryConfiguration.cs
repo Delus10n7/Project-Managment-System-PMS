@@ -5,7 +5,9 @@ using PMS.Domain.Entities;
 
 namespace PMS.Infrastructure.Persistence.Configurations;
 
-/// <summary>Настраивает элементы табеля и их денормализованные снимки.</summary>
+/// <summary>
+/// Настраивает элементы табеля и их денормализованные снимки.
+/// </summary>
 public sealed class TimesheetEntryConfiguration : IEntityTypeConfiguration<TimesheetEntry>
 {
     /// <inheritdoc />
@@ -19,6 +21,10 @@ public sealed class TimesheetEntryConfiguration : IEntityTypeConfiguration<Times
         });
 
         builder.HasKey(x => x.Id);
+
+        // Id генерируется в BaseEntity (Guid.NewGuid()).
+        builder.Property(x => x.Id).ValueGeneratedNever();
+
         builder.Property(x => x.DurationMinutes).IsRequired();
         builder.Property(x => x.WorkDate).HasColumnType("date").IsRequired();
         builder.Property(x => x.HourlyRateSnapshot).HasPrecision(18, 2);

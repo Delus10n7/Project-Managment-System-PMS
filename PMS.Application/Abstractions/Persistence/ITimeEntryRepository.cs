@@ -13,6 +13,15 @@ public interface ITimeEntryRepository
     Task<TimeEntry?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Возвращает запись с загруженной навигацией <see cref="TimeEntry.WorkTask"/>.
+    /// Нужно для операций, обращающихся к <c>WorkTask.ProjectId</c> (например,
+    /// при добавлении записи в табель).
+    /// </summary>
+    /// <param name="id">Идентификатор записи.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    Task<TimeEntry?> GetByIdWithWorkTaskAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Возвращает активный таймер пользователя.
     /// Использует filtered unique index <c>UX_TimeEntries_ActiveTimer_PerUser</c>.
     /// </summary>
@@ -20,10 +29,10 @@ public interface ITimeEntryRepository
     /// <param name="cancellationToken">Токен отмены.</param>
     Task<TimeEntry?> GetActiveTimerAsync(Guid userId, CancellationToken cancellationToken);
 
-    /// <summary>Возвращает записи времени пользователя за период.</summary>
+    /// <summary>Возвращает записи времени пользователя за период (обе границы включительно).</summary>
     /// <param name="userId">Идентификатор пользователя.</param>
-    /// <param name="dateFrom">Начало периода.</param>
-    /// <param name="dateTo">Окончание периода.</param>
+    /// <param name="dateFrom">Начало периода (включительно).</param>
+    /// <param name="dateTo">Окончание периода (включительно).</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     Task<IReadOnlyList<TimeEntry>> GetByUserAndPeriodAsync(
         Guid userId, DateOnly dateFrom, DateOnly dateTo, CancellationToken cancellationToken);

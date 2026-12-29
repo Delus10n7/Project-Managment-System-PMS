@@ -1,6 +1,7 @@
 using MediatR;
 
 using PMS.Application.Common;
+using PMS.Domain.Entities;
 
 namespace PMS.Application.Features.TimeEntries.StartTimer;
 
@@ -34,4 +35,16 @@ public sealed record TimeEntryResult(
     bool IsRunning,
     DateTime? StartedAtUtc,
     DateTime? EndedAtUtc,
-    string? Description);
+    string? Description)
+{
+    /// <summary>Преобразует доменную сущность в результат сценария.</summary>
+    /// <param name="entry">Запись времени.</param>
+    public static TimeEntryResult From(TimeEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new TimeEntryResult(
+            entry.Id, entry.WorkTaskId, entry.UserId, entry.WorkDate,
+            entry.DurationMinutes, entry.IsRunning,
+            entry.StartedAtUtc, entry.EndedAtUtc, entry.Description);
+    }
+}
