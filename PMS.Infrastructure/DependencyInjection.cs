@@ -48,6 +48,9 @@ public static class DependencyInjection
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<ITimesheetRepository, TimesheetRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IPositionRepository, PositionRepository>();
+        services.AddScoped<IWorkTaskTypeRepository, WorkTaskTypeRepository>();
+        services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // --- Сервисы ---
@@ -59,8 +62,6 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasher, AspNetCorePasswordHasher>();
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-
-        // Реальная реализация аудита (заменяет прежний NullAuditService).
         services.AddScoped<IAuditService, AuditService>();
 
         return services;
