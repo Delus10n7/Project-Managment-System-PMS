@@ -8,17 +8,16 @@ using PMS.Application.Features.WorkTasks.AssignWorkTask;
 using PMS.Application.Features.WorkTasks.ChangeWorkTaskStatus;
 using PMS.Application.Features.WorkTasks.Common;
 using PMS.Application.Features.WorkTasks.CreateWorkTask;
+using PMS.Application.Features.WorkTasks.DeleteWorkTask;
 using PMS.Application.Features.WorkTasks.GetMyTasks;
 using PMS.Application.Features.WorkTasks.GetWorkTaskById;
+using PMS.Application.Features.WorkTasks.SetPlannedDates;
+using PMS.Application.Features.WorkTasks.UpdateWorkTask;
 
 namespace PMS.API.Controllers;
 
 /// <summary>
 /// Управление рабочими задачами.
-/// Создание и назначение исполнителей — только Administrator и ProjectManager.
-/// Просмотр — любой аутентифицированный пользователь.
-/// Смена статуса — Administrator/ProjectManager для любой задачи;
-/// сотрудник — только для задачи, назначенной ему.
 /// </summary>
 [ApiController]
 [Route("api/tasks")]
@@ -36,8 +35,6 @@ public sealed class WorkTasksController : ControllerBase
     }
 
     /// <summary>Создаёт рабочую задачу в проекте.</summary>
-    /// <param name="command">Параметры задачи.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(WorkTaskResult), StatusCodes.Status200OK)]
@@ -54,22 +51,18 @@ public sealed class WorkTasksController : ControllerBase
     }
 
     /// <summary>Возвращает задачу по идентификатору.</summary>
-    /// <param name="id">Идентификатор задачи.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(WorkTaskResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(
-        Guid id,
-        CancellationToken cancellationToken)
+        Guid id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetWorkTaskByIdQuery(id), cancellationToken);
         return result.ToActionResult();
     }
 
     /// <summary>Возвращает задачи, назначенные текущему пользователю.</summary>
-    /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("my")]
     [ProducesResponseType(typeof(IReadOnlyList<WorkTaskResult>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -79,10 +72,58 @@ public sealed class WorkTasksController : ControllerBase
         return result.ToActionResult();
     }
 
+    /// <summary>Изменяет параметры задачи (заголовок, описание, дедлайн, оценка, приоритет).</summary>
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Administrator,ProjectManager")]
+    [ProducesResponseType(typeof(WorkTaskResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(
+        Guid id,
+        [FromBody] UpdateWorkTaskCommand command,
+        CancellationToken cancellationToken)
+    {
+        var effective = command with { WorkTaskId = id };
+        var result = await _mediator.Send(effective, cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Удаляет задачу (при отсутствии связанных данных).</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Administrator,ProjectManager")]
+    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(
+        Guid id, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new DeleteWorkTaskCommand(id), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Устанавливает плановые даты задачи (для диаграммы Ганта).</summary>
+    [HttpPatch("{id:guid}/planned-dates")]
+    [Authorize(Roles = "Administrator,ProjectManager")]
+    [ProducesResponseType(typeof(WorkTaskResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetPlannedDates(
+        Guid id,
+        [FromBody] SetPlannedDatesCommand command,
+        CancellationToken cancellationToken)
+    {
+        var effective = command with { WorkTaskId = id };
+        var result = await _mediator.Send(effective, cancellationToken);
+        return result.ToActionResult();
+    }
+
     /// <summary>Изменяет статус задачи.</summary>
-    /// <param name="id">Идентификатор задачи.</param>
-    /// <param name="command">Команда изменения статуса.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/status")]
     [ProducesResponseType(typeof(WorkTaskResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -94,17 +135,12 @@ public sealed class WorkTasksController : ControllerBase
         [FromBody] ChangeWorkTaskStatusCommand command,
         CancellationToken cancellationToken)
     {
-        // ID из маршрута имеет приоритет над значением в теле — чтобы клиент
-        // не мог «переключить» действие на чужую задачу, подставив её id в тело.
-        var effectiveCommand = command with { WorkTaskId = id };
-        var result = await _mediator.Send(effectiveCommand, cancellationToken);
+        var effective = command with { WorkTaskId = id };
+        var result = await _mediator.Send(effective, cancellationToken);
         return result.ToActionResult();
     }
 
     /// <summary>Назначает или снимает исполнителя задачи.</summary>
-    /// <param name="id">Идентификатор задачи.</param>
-    /// <param name="command">Команда назначения.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/assignee")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(WorkTaskResult), StatusCodes.Status200OK)]
@@ -117,8 +153,8 @@ public sealed class WorkTasksController : ControllerBase
         [FromBody] AssignWorkTaskCommand command,
         CancellationToken cancellationToken)
     {
-        var effectiveCommand = command with { WorkTaskId = id };
-        var result = await _mediator.Send(effectiveCommand, cancellationToken);
+        var effective = command with { WorkTaskId = id };
+        var result = await _mediator.Send(effective, cancellationToken);
         return result.ToActionResult();
     }
 }

@@ -20,12 +20,6 @@ public static class DependencyInjection
     /// <summary>
     /// Регистрирует контекст EF Core, репозитории и сервисы инфраструктуры.
     /// </summary>
-    /// <param name="services">Коллекция сервисов приложения.</param>
-    /// <param name="configuration">Конфигурация приложения.</param>
-    /// <returns>Та же коллекция сервисов для продолжения настройки.</returns>
-    /// <exception cref="InvalidOperationException">
-    /// Выбрасывается, если строка подключения <c>DefaultConnection</c> не задана.
-    /// </exception>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -51,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<IPositionRepository, PositionRepository>();
         services.AddScoped<IWorkTaskTypeRepository, WorkTaskTypeRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<ISprintRepository, SprintRepository>();
+        services.AddScoped<IWorkTaskCommentRepository, WorkTaskCommentRepository>();
+        services.AddScoped<IProjectMemberRepository, ProjectMemberRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // --- Сервисы ---

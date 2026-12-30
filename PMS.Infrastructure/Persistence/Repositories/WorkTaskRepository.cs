@@ -6,9 +6,7 @@ using PMS.Domain.Enums;
 
 namespace PMS.Infrastructure.Persistence.Repositories;
 
-/// <summary>
-/// Репозиторий рабочих задач на EF Core.
-/// </summary>
+/// <summary>Репозиторий рабочих задач на EF Core.</summary>
 public sealed class WorkTaskRepository : IWorkTaskRepository
 {
     private readonly ApplicationDbContext _context;
@@ -33,16 +31,12 @@ public sealed class WorkTaskRepository : IWorkTaskRepository
     public async Task<IReadOnlyList<WorkTask>> GetByAssigneeAsync(
         Guid assigneeId, CancellationToken cancellationToken)
     {
-        // Отменённые (Cancelled) задачи не включаются в «мои задачи»:
-        // они не подлежат дальнейшей работе.
         var tasks = await _context.WorkTasks
-            .Where(t => t.AssigneeId == assigneeId
-                        && t.Status != WorkTaskStatus.Cancelled)
+            .Where(t => t.AssigneeId == assigneeId && t.Status != WorkTaskStatus.Cancelled)
             .OrderBy(t => t.Status)
             .ThenBy(t => t.Deadline)
             .ThenBy(t => t.Title)
             .ToListAsync(cancellationToken);
-
         return tasks;
     }
 
@@ -52,4 +46,20 @@ public sealed class WorkTaskRepository : IWorkTaskRepository
 
     /// <inheritdoc />
     public void Update(WorkTask workTask) => _context.WorkTasks.Update(workTask);
+
+    /// <inheritdoc />
+    public void Remove(WorkTask workTask) => _context.WorkTasks.Remove(workTask);
+
+    /// <inheritdoc />
+    public Task<bool> HasSubtasksAsync(Guid id, CancellationToken cancellationToken)
+        => _context.WorkTasks.AnyAsync(t => t.ParentWorkTaskId == id, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<bool> HasDependentTasksAsync(Guid id, CancellationToken cancellationToken)
+        => _context.WorkTaskDependencies.AnyAsync(
+            d => d.DependsOnWorkTaskId == id, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<bool> HasTimeEntriesAsync(Guid id, CancellationToken cancellationToken)
+        => _context.TimeEntries.AnyAsync(e => e.WorkTaskId == id, cancellationToken);
 }

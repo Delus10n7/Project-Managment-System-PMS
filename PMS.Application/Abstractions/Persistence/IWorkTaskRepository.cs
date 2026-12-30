@@ -2,36 +2,34 @@ using PMS.Domain.Entities;
 
 namespace PMS.Application.Abstractions.Persistence;
 
-/// <summary>
-/// Репозиторий рабочих задач.
-/// </summary>
+/// <summary>Репозиторий рабочих задач.</summary>
 public interface IWorkTaskRepository
 {
     /// <summary>Возвращает задачу по идентификатору.</summary>
-    /// <param name="id">Идентификатор задачи.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     Task<WorkTask?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>Проверяет, существует ли задача.</summary>
-    /// <param name="id">Идентификатор задачи.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Возвращает задачи, назначенные пользователю (use case «Просмотр своих задач»).
-    /// Отменённые (<c>Cancelled</c>) задачи не включаются.
-    /// </summary>
-    /// <param name="assigneeId">Идентификатор исполнителя.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <summary>Возвращает задачи, назначенные пользователю (без отменённых).</summary>
     Task<IReadOnlyList<WorkTask>> GetByAssigneeAsync(
         Guid assigneeId, CancellationToken cancellationToken);
 
     /// <summary>Добавляет задачу.</summary>
-    /// <param name="workTask">Задача.</param>
-    /// <param name="cancellationToken">Токен отмены.</param>
     Task AddAsync(WorkTask workTask, CancellationToken cancellationToken);
 
     /// <summary>Обновляет задачу.</summary>
-    /// <param name="workTask">Задача.</param>
     void Update(WorkTask workTask);
+
+    /// <summary>Удаляет задачу.</summary>
+    void Remove(WorkTask workTask);
+
+    /// <summary>Проверяет, есть ли у задачи подзадачи (задачи с <c>ParentWorkTaskId = id</c>).</summary>
+    Task<bool> HasSubtasksAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Проверяет, зависят ли от задачи другие задачи (<c>DependsOnWorkTaskId = id</c>).</summary>
+    Task<bool> HasDependentTasksAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Проверяет, есть ли по задаче учёт времени.</summary>
+    Task<bool> HasTimeEntriesAsync(Guid id, CancellationToken cancellationToken);
 }
