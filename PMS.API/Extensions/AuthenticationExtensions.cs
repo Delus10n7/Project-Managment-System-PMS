@@ -13,11 +13,14 @@ namespace PMS.API.Extensions;
 public static class AuthenticationExtensions
 {
     /// <summary>
-    /// Регистрирует JWT-аутентификацию и авторизацию по секции <c>Jwt</c> конфигурации.
+    /// Регистрирует JWT-аутентификацию и авторизацию по секции <c>Jwt</c>.
+    /// Дополнительно: разрешает передачу токена через query-параметр
+    /// <c>access_token</c> для запросов к SignalR-хабу
+    /// (<c>/hubs/**</c>) — WebSocket не поддерживает кастомные заголовки.
     /// </summary>
     /// <param name="services">Коллекция сервисов.</param>
     /// <param name="configuration">Конфигурация приложения.</param>
-    /// <returns>Та же коллекция сервисов для продолжения настройки.</returns>
+    /// <returns>Та же коллекция сервисов.</returns>
     /// <exception cref="InvalidOperationException">
     /// Выбрасывается, если секция <c>Jwt</c> не найдена или ключ короче 32 байт.
     /// </exception>
@@ -46,8 +49,22 @@ public static class AuthenticationExtensions
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
                     ValidateLifetime = true,
-                    // Небольшой допуск на расхождение часов клиент/сервер.
                     ClockSkew = TimeSpan.FromMinutes(1),
+                };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var path = context.HttpContext.Request.Path;
+                        if (!string.IsNullOrEmpty(accessToken)
+                            && path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    },
                 };
             });
 

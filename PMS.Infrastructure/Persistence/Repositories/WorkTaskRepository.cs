@@ -41,6 +41,22 @@ public sealed class WorkTaskRepository : IWorkTaskRepository
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<WorkTask>> GetNotifiableWithDeadlineInRangeAsync(
+        DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)
+    {
+        var tasks = await _context.WorkTasks
+            .AsNoTracking()
+            .Where(t => t.Deadline != null
+                        && t.Deadline >= fromDate
+                        && t.Deadline <= toDate
+                        && t.AssigneeId != null
+                        && t.Status != WorkTaskStatus.Completed
+                        && t.Status != WorkTaskStatus.Cancelled)
+            .ToListAsync(cancellationToken);
+        return tasks;
+    }
+
+    /// <inheritdoc />
     public async Task AddAsync(WorkTask workTask, CancellationToken cancellationToken)
         => await _context.WorkTasks.AddAsync(workTask, cancellationToken);
 

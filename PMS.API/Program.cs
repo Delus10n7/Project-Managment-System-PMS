@@ -1,4 +1,5 @@
 using PMS.API.Extensions;
+using PMS.API.Hubs;
 using PMS.Application;
 using PMS.Infrastructure;
 
@@ -12,12 +13,11 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 
+// --- SignalR + фоновые уведомления о дедлайнах ---
+builder.Services.AddNotifications();
+
 // --- Контроллеры и Swagger ---
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
-    });
+builder.Services.AddControllers();
 builder.Services.AddSwaggerWithJwt();
 
 var app = builder.Build();
@@ -34,5 +34,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// SignalR-хаб. Клиенты подключаются к ws(s)://<host>/hubs/notifications?access_token=<jwt>.
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

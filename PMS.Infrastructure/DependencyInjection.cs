@@ -48,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<ISprintRepository, SprintRepository>();
         services.AddScoped<IWorkTaskCommentRepository, WorkTaskCommentRepository>();
         services.AddScoped<IProjectMemberRepository, ProjectMemberRepository>();
+        services.AddScoped<IProjectStageRepository, ProjectStageRepository>();
+        services.AddScoped<IWorkTaskDependencyRepository, WorkTaskDependencyRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // --- Сервисы ---
