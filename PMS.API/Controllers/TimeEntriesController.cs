@@ -11,6 +11,8 @@ using PMS.Application.Features.TimeEntries.StartTimer;
 using PMS.Application.Features.TimeEntries.StopTimer;
 using PMS.Application.Features.TimeEntries.UpdateManualTimeEntry;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -19,6 +21,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/time-entries")]
+[Tags("TimeEntries")]
 [Authorize]
 public sealed class TimeEntriesController : ControllerBase
 {
@@ -35,8 +38,9 @@ public sealed class TimeEntriesController : ControllerBase
     /// <summary>Возвращает активный таймер текущего пользователя.</summary>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("active")]
+    [SwaggerOperation(OperationId = "TimeEntries_GetActive")]
     [ProducesResponseType(typeof(TimeEntryResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetActive(CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetActiveTimerQuery(), cancellationToken);
@@ -47,11 +51,12 @@ public sealed class TimeEntriesController : ControllerBase
     /// <param name="command">Команда запуска.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("start")]
+    [SwaggerOperation(OperationId = "TimeEntries_Start")]
     [ProducesResponseType(typeof(TimeEntryResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Start(
         [FromBody] StartTimerCommand command,
         CancellationToken cancellationToken)
@@ -64,11 +69,12 @@ public sealed class TimeEntriesController : ControllerBase
     /// <param name="id">Идентификатор записи времени.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("{id:guid}/stop")]
+    [SwaggerOperation(OperationId = "TimeEntries_Stop")]
     [ProducesResponseType(typeof(TimeEntryResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Stop(
         Guid id,
         CancellationToken cancellationToken)
@@ -81,11 +87,12 @@ public sealed class TimeEntriesController : ControllerBase
     /// <param name="command">Команда ручного ввода.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("manual")]
+    [SwaggerOperation(OperationId = "TimeEntries_CreateManual")]
     [ProducesResponseType(typeof(TimeEntryResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateManual(
         [FromBody] CreateManualTimeEntryCommand command,
         CancellationToken cancellationToken)
@@ -99,12 +106,13 @@ public sealed class TimeEntriesController : ControllerBase
     /// <param name="command">Команда изменения.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/manual")]
+    [SwaggerOperation(OperationId = "TimeEntries_UpdateManual")]
     [ProducesResponseType(typeof(TimeEntryResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateManual(
         Guid id,
         [FromBody] UpdateManualTimeEntryCommand command,
@@ -120,9 +128,10 @@ public sealed class TimeEntriesController : ControllerBase
     /// <param name="to">Окончание периода (включительно).</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("my")]
+    [SwaggerOperation(OperationId = "TimeEntries_GetMy")]
     [ProducesResponseType(typeof(IReadOnlyList<TimeEntryResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetMy(
         [FromQuery] DateOnly from,
         [FromQuery] DateOnly to,

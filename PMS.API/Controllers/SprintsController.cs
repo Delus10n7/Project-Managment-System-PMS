@@ -12,6 +12,8 @@ using PMS.Application.Features.Sprints.GetSprintsByProject;
 using PMS.Application.Features.Sprints.StartSprint;
 using PMS.Application.Features.Sprints.UpdateSprint;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -20,6 +22,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api")]
+[Tags("Sprints")]
 [Authorize]
 public sealed class SprintsController : ControllerBase
 {
@@ -37,9 +40,10 @@ public sealed class SprintsController : ControllerBase
     /// <param name="projectId">Идентификатор проекта.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("projects/{projectId:guid}/sprints")]
+    [SwaggerOperation(OperationId = "Sprints_GetByProject")]
     [ProducesResponseType(typeof(IReadOnlyList<SprintResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetByProject(
         Guid projectId, CancellationToken cancellationToken)
     {
@@ -52,9 +56,10 @@ public sealed class SprintsController : ControllerBase
     /// <param name="id">Идентификатор спринта.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("sprints/{id:guid}")]
+    [SwaggerOperation(OperationId = "Sprints_GetById")]
     [ProducesResponseType(typeof(SprintResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetSprintByIdQuery(id), cancellationToken);
@@ -66,12 +71,13 @@ public sealed class SprintsController : ControllerBase
     /// <param name="command">Параметры спринта.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("projects/{projectId:guid}/sprints")]
+    [SwaggerOperation(OperationId = "Sprints_Create")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(SprintResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Create(
         Guid projectId,
         [FromBody] CreateSprintCommand command,
@@ -87,12 +93,13 @@ public sealed class SprintsController : ControllerBase
     /// <param name="command">Команда изменения.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPut("sprints/{id:guid}")]
+    [SwaggerOperation(OperationId = "Sprints_Update")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(SprintResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(
         Guid id,
         [FromBody] UpdateSprintCommand command,
@@ -107,12 +114,13 @@ public sealed class SprintsController : ControllerBase
     /// <param name="id">Идентификатор спринта.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("sprints/{id:guid}/start")]
+    [SwaggerOperation(OperationId = "Sprints_Start")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(SprintResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Start(Guid id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new StartSprintCommand(id), cancellationToken);
@@ -123,12 +131,13 @@ public sealed class SprintsController : ControllerBase
     /// <param name="id">Идентификатор спринта.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("sprints/{id:guid}/complete")]
+    [SwaggerOperation(OperationId = "Sprints_Complete")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(SprintResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Complete(Guid id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new CompleteSprintCommand(id), cancellationToken);

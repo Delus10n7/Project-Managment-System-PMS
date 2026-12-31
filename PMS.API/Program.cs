@@ -1,3 +1,7 @@
+using Microsoft.OpenApi;
+
+using Swashbuckle.AspNetCore.Swagger;
+
 using PMS.API.Extensions;
 using PMS.API.Hubs;
 using PMS.Application;
@@ -26,6 +30,37 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    // Автоматический экспорт swagger.json в файл при старте API.
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var swaggerProvider = scope.ServiceProvider.GetRequiredService<ISwaggerProvider>();
+            var document = swaggerProvider.GetSwagger("v1");
+
+            var json = document
+                .SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_0)
+                .GetAwaiter()
+                .GetResult();
+
+            var outputPath = Path.GetFullPath(Path.Combine(
+                app.Environment.ContentRootPath,
+                "..",
+                "PMS.ApiClient",
+                "swagger.json"));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+
+            File.WriteAllText(outputPath, json, System.Text.Encoding.UTF8);
+
+            app.Logger.LogInformation("swagger.json экспортирован: {Path}", outputPath);
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(ex, "Не удалось экспортировать swagger.json");
+        }
+    });
 }
 
 app.UseHttpsRedirection();
@@ -35,7 +70,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// SignalR-хаб. Клиенты подключаются к ws(s)://<host>/hubs/notifications?access_token=<jwt>.
+// SignalR-хаб.
 app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

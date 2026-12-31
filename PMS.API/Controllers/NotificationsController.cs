@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 
 using PMS.API.Services;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -10,6 +12,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/notifications")]
+[Tags("Notifications")]
 [Authorize(Roles = "Administrator")]
 public sealed class NotificationsController : ControllerBase
 {
@@ -30,9 +33,10 @@ public sealed class NotificationsController : ControllerBase
     /// </summary>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("deadline/run")]
+    [SwaggerOperation(OperationId = "Notifications_RunDeadlineCheck")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> RunDeadlineCheck(CancellationToken cancellationToken)
     {
         await _deadlineService.RunOnceAsync(cancellationToken);

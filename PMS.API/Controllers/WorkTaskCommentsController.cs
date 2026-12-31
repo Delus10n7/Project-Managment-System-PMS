@@ -10,6 +10,8 @@ using PMS.Application.Features.WorkTaskComments.DeleteComment;
 using PMS.Application.Features.WorkTaskComments.GetCommentsByTask;
 using PMS.Application.Features.WorkTaskComments.UpdateComment;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -19,6 +21,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/tasks/{taskId:guid}/comments")]
+[Tags("TaskComments")]
 [Authorize]
 public sealed class WorkTaskCommentsController : ControllerBase
 {
@@ -36,9 +39,10 @@ public sealed class WorkTaskCommentsController : ControllerBase
     /// <param name="taskId">Идентификатор задачи.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet]
+    [SwaggerOperation(OperationId = "TaskComments_GetByTask")]
     [ProducesResponseType(typeof(IReadOnlyList<WorkTaskCommentResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetByTask(
         Guid taskId, CancellationToken cancellationToken)
     {
@@ -52,10 +56,11 @@ public sealed class WorkTaskCommentsController : ControllerBase
     /// <param name="command">Команда добавления.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost]
+    [SwaggerOperation(OperationId = "TaskComments_Add")]
     [ProducesResponseType(typeof(WorkTaskCommentResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Add(
         Guid taskId,
         [FromBody] AddCommentCommand command,
@@ -72,11 +77,12 @@ public sealed class WorkTaskCommentsController : ControllerBase
     /// <param name="command">Команда изменения.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPut("{commentId:guid}")]
+    [SwaggerOperation(OperationId = "TaskComments_Update")]
     [ProducesResponseType(typeof(WorkTaskCommentResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(
         Guid taskId,
         Guid commentId,
@@ -93,10 +99,11 @@ public sealed class WorkTaskCommentsController : ControllerBase
     /// <param name="commentId">Идентификатор комментария.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpDelete("{commentId:guid}")]
+    [SwaggerOperation(OperationId = "TaskComments_Delete")]
     [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(
         Guid taskId,
         Guid commentId,

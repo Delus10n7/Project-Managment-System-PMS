@@ -1,0 +1,28 @@
+{
+  "runtime": "WinX64",
+  "defaultVariables": null,
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "./swagger.json",
+      "output": null
+    }
+  },
+  "codeGenerators": {
+    "openApiToCSharpClient": {
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "className": "{controller}Client",
+      "namespace": "PMS.ApiClient",
+      "generateClientClasses": true,
+      "generateClientInterfaces": true,
+      "injectHttpClient": true,
+      "disposeHttpClient": false,
+      "generateDtoTypes": true,
+      "generateOptionalParameters": true,
+      "generateExceptionClasses": true,
+      "dateTimeType": "System.DateTime",
+      "dateType": "System.DateOnly",
+      "jsonLibrary": "SystemTextJson",
+      "output": "./Generated/PmsApiClient.cs"
+    }
+  }
+}

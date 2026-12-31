@@ -8,6 +8,8 @@ using PMS.Application.Features.WorkTaskDependencies.AddDependency;
 using PMS.Application.Features.WorkTaskDependencies.Common;
 using PMS.Application.Features.WorkTaskDependencies.GetDependencies;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -16,6 +18,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/tasks/{workTaskId:guid}/dependencies")]
+[Tags("TaskDependencies")]
 [Authorize]
 public sealed class WorkTaskDependenciesController : ControllerBase
 {
@@ -33,9 +36,10 @@ public sealed class WorkTaskDependenciesController : ControllerBase
     /// <param name="workTaskId">Идентификатор задачи.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet]
+    [SwaggerOperation(OperationId = "TaskDependencies_Get")]
     [ProducesResponseType(typeof(WorkTaskDependenciesResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(
         Guid workTaskId, CancellationToken cancellationToken)
     {
@@ -49,13 +53,14 @@ public sealed class WorkTaskDependenciesController : ControllerBase
     /// <param name="command">Команда добавления.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost]
+    [SwaggerOperation(OperationId = "TaskDependencies_Add")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(WorkTaskDependencyResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Add(
         Guid workTaskId,
         [FromBody] AddWorkTaskDependencyCommand command,

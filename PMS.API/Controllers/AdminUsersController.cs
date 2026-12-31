@@ -12,6 +12,9 @@ using PMS.Application.Features.Admin.Users.GetUsers;
 using PMS.Application.Features.Admin.Users.SetUserActiveStatus;
 using PMS.Application.Features.Admin.Users.SetUserHourlyRate;
 using PMS.Application.Features.Admin.Users.UpdateUserProfile;
+using PMS.Domain.Enums;
+
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace PMS.API.Controllers;
 
@@ -20,6 +23,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/admin/users")]
+[Tags("AdminUsers")]
 [Authorize(Roles = "Administrator")]
 public sealed class AdminUsersController : ControllerBase
 {
@@ -41,13 +45,14 @@ public sealed class AdminUsersController : ControllerBase
     /// <param name="pageSize">Размер страницы (1..200).</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet]
+    [SwaggerOperation(OperationId = "AdminUsers_Get")]
     [ProducesResponseType(typeof(PagedResult<UserListItemResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Get(
         [FromQuery] string? search,
-        [FromQuery] PMS.Domain.Enums.UserRole? role,
+        [FromQuery] UserRole? role,
         [FromQuery] bool? isActive,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50,
@@ -63,12 +68,13 @@ public sealed class AdminUsersController : ControllerBase
     /// <param name="command">Команда смены роли.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/role")]
+    [SwaggerOperation(OperationId = "AdminUsers_ChangeRole")]
     [ProducesResponseType(typeof(UserListItemResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ChangeRole(
         Guid id,
         [FromBody] ChangeUserRoleCommand command,
@@ -84,11 +90,12 @@ public sealed class AdminUsersController : ControllerBase
     /// <param name="command">Команда смены активности.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/status")]
+    [SwaggerOperation(OperationId = "AdminUsers_SetStatus")]
     [ProducesResponseType(typeof(UserListItemResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SetStatus(
         Guid id,
         [FromBody] SetUserActiveStatusCommand command,
@@ -104,10 +111,11 @@ public sealed class AdminUsersController : ControllerBase
     /// <param name="command">Команда назначения должности.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/position")]
+    [SwaggerOperation(OperationId = "AdminUsers_AssignPosition")]
     [ProducesResponseType(typeof(UserListItemResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> AssignPosition(
         Guid id,
         [FromBody] AssignUserPositionCommand command,
@@ -123,12 +131,13 @@ public sealed class AdminUsersController : ControllerBase
     /// <param name="command">Команда изменения профиля.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPut("{id:guid}/profile")]
+    [SwaggerOperation(OperationId = "AdminUsers_UpdateProfile")]
     [ProducesResponseType(typeof(UserListItemResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateProfile(
         Guid id,
         [FromBody] UpdateUserProfileCommand command,
@@ -144,11 +153,12 @@ public sealed class AdminUsersController : ControllerBase
     /// <param name="command">Команда установки ставки.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/hourly-rate")]
+    [SwaggerOperation(OperationId = "AdminUsers_SetHourlyRate")]
     [ProducesResponseType(typeof(UserListItemResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetHourlyRate(
         Guid id,
         [FromBody] SetUserHourlyRateCommand command,

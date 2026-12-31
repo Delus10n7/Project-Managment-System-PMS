@@ -17,6 +17,8 @@ using PMS.Application.Features.Timesheets.RemoveTimesheetEntry;
 using PMS.Application.Features.Timesheets.ReopenTimesheet;
 using PMS.Application.Features.Timesheets.SubmitTimesheet;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -26,6 +28,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/timesheets")]
+[Tags("Timesheets")]
 [Authorize]
 public sealed class TimesheetsController : ControllerBase
 {
@@ -43,10 +46,11 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="command">Параметры периода.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost]
+    [SwaggerOperation(OperationId = "Timesheets_Create")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
         [FromBody] CreateTimesheetCommand command,
         CancellationToken cancellationToken)
@@ -59,10 +63,11 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="id">Идентификатор табеля.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("{id:guid}")]
+    [SwaggerOperation(OperationId = "Timesheets_GetById")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(
         Guid id,
         CancellationToken cancellationToken)
@@ -74,8 +79,9 @@ public sealed class TimesheetsController : ControllerBase
     /// <summary>Возвращает список своих табелей.</summary>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("my")]
+    [SwaggerOperation(OperationId = "Timesheets_GetMy")]
     [ProducesResponseType(typeof(IReadOnlyList<TimesheetResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetMy(CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetMyTimesheetsQuery(), cancellationToken);
@@ -85,10 +91,11 @@ public sealed class TimesheetsController : ControllerBase
     /// <summary>Возвращает список отправленных табелей (Manager/Administrator).</summary>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet("pending")]
+    [SwaggerOperation(OperationId = "Timesheets_GetPending")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(IReadOnlyList<TimesheetResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetPending(CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetPendingTimesheetsQuery(), cancellationToken);
@@ -100,12 +107,13 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="command">Команда добавления.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("{id:guid}/entries")]
+    [SwaggerOperation(OperationId = "Timesheets_AddEntry")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> AddEntry(
         Guid id,
         [FromBody] AddTimesheetEntryCommand command,
@@ -121,11 +129,12 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="entryId">Идентификатор элемента табеля.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpDelete("{id:guid}/entries/{entryId:guid}")]
+    [SwaggerOperation(OperationId = "Timesheets_RemoveEntry")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RemoveEntry(
         Guid id,
         Guid entryId,
@@ -140,11 +149,12 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="id">Идентификатор табеля.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("{id:guid}/submit")]
+    [SwaggerOperation(OperationId = "Timesheets_Submit")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Submit(
         Guid id,
         CancellationToken cancellationToken)
@@ -157,12 +167,13 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="id">Идентификатор табеля.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("{id:guid}/approve")]
+    [SwaggerOperation(OperationId = "Timesheets_Approve")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Approve(
         Guid id,
         CancellationToken cancellationToken)
@@ -176,13 +187,14 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="command">Команда отклонения.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("{id:guid}/reject")]
+    [SwaggerOperation(OperationId = "Timesheets_Reject")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Reject(
         Guid id,
         [FromBody] RejectTimesheetCommand command,
@@ -199,13 +211,14 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="command">Команда корректировки.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPatch("{id:guid}/entries/{entryId:guid}")]
+    [SwaggerOperation(OperationId = "Timesheets_CorrectEntry")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CorrectEntry(
         Guid id,
         Guid entryId,
@@ -221,12 +234,13 @@ public sealed class TimesheetsController : ControllerBase
     /// <param name="id">Идентификатор табеля.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpPost("{id:guid}/reopen")]
+    [SwaggerOperation(OperationId = "Timesheets_Reopen")]
     [Authorize(Roles = "Administrator,ProjectManager")]
     [ProducesResponseType(typeof(TimesheetResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Reopen(
         Guid id,
         CancellationToken cancellationToken)

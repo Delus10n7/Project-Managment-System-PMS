@@ -9,6 +9,8 @@ using PMS.Application.Features.AuditLogs.Common;
 using PMS.Application.Features.AuditLogs.GetAuditLogs;
 using PMS.Domain.Enums;
 
+using Swashbuckle.AspNetCore.Annotations;
+
 namespace PMS.API.Controllers;
 
 /// <summary>
@@ -16,6 +18,7 @@ namespace PMS.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/audit-logs")]
+[Tags("AuditLogs")]
 [Authorize(Roles = "Administrator")]
 public sealed class AuditLogsController : ControllerBase
 {
@@ -40,10 +43,11 @@ public sealed class AuditLogsController : ControllerBase
     /// <param name="pageSize">Размер страницы (1..200).</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     [HttpGet]
+    [SwaggerOperation(OperationId = "AuditLogs_Get")]
     [ProducesResponseType(typeof(PagedResult<AuditLogResult>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Get(
         [FromQuery] string? entityType,
         [FromQuery] Guid? entityId,

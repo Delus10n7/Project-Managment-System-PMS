@@ -35,8 +35,6 @@ public static class SwaggerExtensions
                 Description = "Введите JWT access-токен (без префикса 'Bearer ').",
             });
 
-            // В Swashbuckle 10 security requirement задаётся через делегат.
-            // Ссылка на схему — OpenApiSecuritySchemeReference (а не OpenApiReference).
             options.AddSecurityRequirement(document =>
             {
                 var schemeRef = new OpenApiSecuritySchemeReference("Bearer", document);
@@ -45,6 +43,8 @@ public static class SwaggerExtensions
                     [schemeRef] = new List<string>(),
                 };
             });
+
+            options.EnableAnnotations();
         });
 
         return services;
